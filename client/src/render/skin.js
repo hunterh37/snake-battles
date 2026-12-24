@@ -113,7 +113,7 @@ export function skinMaterial(id, U, kind, rich) {
       .replace('#include <emissivemap_fragment>', `
       float fr = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 3.0);
       totalEmissiveRadiance += uGlow * skGlow * uHeat * .62 * (.7 + .6 * n3) * (1.0 - uIce);
-      totalEmissiveRadiance += uRim * fr * uRimK * (.4 + .6 * skH) + vec3(1.0, .93, .8) * uFlash * (.35 + fr * 1.5) + uDisC * dEdge * 9.0 + vec3(.3,.7,1.0) * uIce * fr * .9;`);
+      totalEmissiveRadiance += uRim * fr * uRimK * (.4 + .6 * skH) + vec3(1.0, .93, .8) * uFlash * (.1 + fr * .8) + uDisC * dEdge * 9.0 + vec3(.3,.7,1.0) * uIce * fr * .9;`);
   };
   m.customProgramCacheKey = () => `skin-${kind}-${rich ? 1 : 0}`;
   return m;

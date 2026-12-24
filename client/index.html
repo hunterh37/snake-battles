@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Snake Battles</title>
+<meta name="description" content="Six snakes, one pit. A 3D fighting game in your browser: one on one duels, battle royale, online or against bots.">
+<meta name="theme-color" content="#1d1410">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Snake Battles"><meta property="og:description" content="Six snakes, one pit. Duel or battle royale, online or against bots.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest">
+<script type="module" src="./src/main.js"></script>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="tags"></div>
+<div id="hud" hidden>
+  <div id="top"></div><canvas id="map" width="168" height="168" hidden></canvas><div id="feed"></div>
+  <div id="hits"><b></b><span></span></div>
+  <div id="strings"></div>
+  <div id="stickzone"><div id="stick"><i id="nub"></i></div></div>
+  <div id="pad"></div>
+  <button id="quit" aria-label="Leave match"></button><div id="link"></div>
+</div>
+<div id="call" aria-live="polite"></div>
+<main id="ui"></main>
+<div id="toast" role="status"></div>
+<div id="boot"><p>Striking a match</p></div>
+</body>
+</html>

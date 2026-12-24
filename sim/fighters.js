@@ -90,7 +90,7 @@ export const FIGHTERS = [
   },
   {
     id: 'nyx', name: 'Nyx', species: 'Black mamba', title: 'The Unlit', element: 'shade',
-    hp: 103, speed: 7.6, size: 0.95,
+    hp: 106, speed: 7.6, size: 0.95,
     passive: { name: 'Blind side', text: 'Hits from behind do half again as much. Everything Nyx does is about getting there.' },
     stats: { power: 4, speed: 5, range: 2, tricks: 5 },
     moves: {
@@ -112,14 +112,14 @@ export const FIGHTERS = [
   },
   {
     id: 'borea', name: 'Borea', species: 'Ice python', title: 'The Long Winter', element: 'ice',
-    hp: 96, speed: 5.2, size: 1.2,
+    hp: 92, speed: 5.2, size: 1.2,
     passive: { name: 'Cold blood', text: 'Hits add chill and slow the rival. Four stacks freeze them solid.' },
     stats: { power: 5, speed: 1, range: 3, tricks: 3 },
     moves: {
-      ...basics({ slow: 1, pow: 1.02, len: 1.06, tail: { chill: 1 } }),
+      ...basics({ slow: 1, pow: 0.96, len: 1.06, tail: { chill: 1 } }),
       pow: mv({ name: 'Constrict', su: 8, ac: 4, rc: 18, dmg: 0, reach: 2.9, arc: 0.3, h: 'grab', lunge: 9, anim: 'grab', cd: 110, range: 3.6,
         text: 'Cannot be blocked. Wraps, squeezes and heals.',
-        grab: { ticks: 40, every: 8, dmg: 3.2, heal: 1.5, chill: 2, thr: 8 } }),
+        grab: { ticks: 40, every: 8, dmg: 2.9, heal: 1.2, chill: 2, thr: 8 } }),
       c1: mv({ name: 'Glacier drop', su: 9, ac: 3, rc: 16, dmg: 12, reach: 3.5, arc: -0.4, h: 'mid', kb: 5, st: 20, chill: 2, anim: 'slam', fx: 'ice', crush: 40,
         text: 'Full body slam that shatters guards.' }),
       c2: mv({ name: 'Frost breath', su: 7, ac: 16, rc: 11, dmg: 2.6, reach: 5.2, arc: 0.72, h: 'mid', kb: 1.2, st: 10, hits: 4, every: 4, chill: 1, lunge: 0, anim: 'beam', fx: 'breath', range: 4.5,

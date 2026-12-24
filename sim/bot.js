@@ -50,7 +50,7 @@ export class Bot {
     if (T && p.me >= 100 && d < (M.ult.range || 5) - 0.6 && Math.random() < 0.05 + this.k * 0.1) { o.b = 16; return o; }
     if (T && p.cd === 0 && d < (M.pow.range || 4) - 0.3 && Math.random() < 0.012 + this.k * 0.04) { o.b = 4; return o; }
     if (T && d < 3.1 && this.t <= 0) {
-      this.t = 8 + Math.random() * (34 - this.k * 24);
+      this.t = 8 + Math.random() * (34 - this.k * 24) + Math.max(0, 0.4 - this.k) * 90;
       const r = Math.random();
       this.plan = r < 0.25 + this.k * 0.5 ? FIGHTERS[p.f].combos[Math.floor(Math.random() * 3)][0] : r < 0.8 ? 'BB' : 'T';
       this.gap = 0; return o;

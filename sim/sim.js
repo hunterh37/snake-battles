@@ -103,7 +103,7 @@ const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI)
 // --- damage ---------------------------------------------------------------
 function hurt(S, t, dmg, by, quiet) {
   if (!alive(t) || S.phase !== 'fight') return;
-  if (S.mode === 'royale' && by >= 0) dmg *= 0.42;
+  if (by >= 0) dmg *= S.mode === 'royale' ? 0.42 : 0.62;
   if (t.shield > 0) { const a = Math.min(t.shield, dmg); t.shield -= a; dmg -= a; }
   t.hp -= dmg; t.taken += dmg;
   const A = by >= 0 ? S.players[by] : null;

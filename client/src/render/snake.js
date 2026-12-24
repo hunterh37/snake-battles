@@ -85,8 +85,8 @@ export class SnakeView {
 
   // v: interpolated player, o: opponent view (for wrapping grabs), dt seconds
   update(v, dt, time, o) {
-    const U = this.U, sz = this.size, big = 1 + (v.lvl - 1) * 0.07; U.uTime.value = time; this.g.visible = v.s !== 'gone' || this.dis < 1;
-    if (v.s === 'dead' && v.away) { this.g.visible = false; return; }
+    const U = this.U, sz = this.size, big = 1 + (v.lvl - 1) * 0.07; U.uTime.value = time; const gone = v.s === 'gone' || (v.royale && v.s === 'dead' && v.n > 40); this.g.visible = !v.away && (!gone || this.dis < 1);
+    if (!this.g.visible) { this.first = true; return; }
     const F = FIGHTERS[this.f], m = v.mk ? F.moves[v.mk] : null, C = this.c, ice = v.s === 'ice';
     const spd = Math.hypot(v.vx, v.vz); this.mv += ((spd > 1.2 && v.s !== 'hit' ? 1 : 0) - this.mv) * Math.min(1, dt * 9); if (!ice) this.ph += dt * (3 + spd * 1.6);
     const t = time * 2 + this.f, br = Math.sin(t) * 0.05, ph = this.ph;
@@ -188,7 +188,7 @@ export class SnakeView {
     let heat = 2.2 + 0.4 * Math.sin(t * 2), tk = 0; if (this.f === 1) heat = 1.4 + v.res * 0.045; if (this.f === 2) heat = 1.2 + v.res * 0.05; if (this.f === 5) heat = 1 + v.res * 0.05; if (v.me >= 100) heat *= 1.5; if (v.s === 'dead') heat *= 0.25; U.uHeat.value = heat;
     if (v.venom > 0) { U.uTint.value.set('#7a8f12'); tk = 0.05 * v.venom + 0.03 * Math.sin(time * 8); } if (v.burn > 0) { U.uTint.value.set('#ff4a08'); tk = 0.22 + 0.1 * Math.sin(time * 20); } U.uTintK.value = tk;
     U.uRimK.value = 0.5 + (v.rage > 0 ? 1.4 : 0) + (v.inv > 0 && v.s !== 'dead' ? 0.5 : 0);
-    if (v.s === 'gone') { this.dis = Math.min(1.05, this.dis + dt * 1.1); U.uDis.value = this.dis; } else this.dis = U.uDis.value = 0;
+    if (gone) { this.dis = Math.min(1.05, this.dis + dt * 1.1); U.uDis.value = this.dis; } else this.dis = U.uDis.value = 0;
   }
   dispose() { this.dead = true; this.scene.remove(this.g); this.geo.dispose(); this.mBody.dispose(); this.mSculpt.dispose(); this.mBack.dispose(); this.spk.geometry.dispose(); this.spk.dispose(); }
 }
