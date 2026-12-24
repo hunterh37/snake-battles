@@ -1,0 +1,9 @@
+<!doctype html><meta name="viewport" content="width=device-width"><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three'; import { World } from './src/render/world.js'; import { SnakeView } from './src/render/snake.js'; import { Fx } from './src/render/fx.js'; import { createState, step } from '../sim/sim.js';
+const q = new URLSearchParams(location.search), W = new World(document.getElementById('c')); W.lock = 1; W.setArena('duel'); window.W = W; const fx = new Fx(W);
+const S = createState({ mode: 'duel', players: [{ f: +(q.get('a') || 0) }, { f: +(q.get('b') || 1) }] }); while (S.phase !== 'fight') step(S, []); S.players.forEach((p) => { p.me = 100; p.hp = p.mhp = 900; });
+const vs = S.players.map((p) => new SnakeView(W.scene, p.f)); let t = 0; const [cx, cy, cz, tx, ty, tz] = (q.get('cam') || '0,3,11,0,1.5,0').split(',').map(Number); W.camP.set(cx, cy, cz); W.camT.set(tx, ty, tz);
+const drive = (n, keys = {}) => { for (let i = 0; i < n; i++) { step(S, [{ x: 0, z: 0, b: keys[i] || 0 }]); S.events.forEach((e) => fx.event(e, S)); t += 1 / 30; vs.forEach((v, k) => { v.v = { ...S.players[k], me2: 1 }; v.update(v.v, 1 / 30, t); }); fx.sync(S, vs, 1 / 30, t); } W.render(1 / 30, t, new THREE.Vector3()); };
+await Promise.all(vs.map((v) => v.loading)); drive(30); window.drive = drive; window.S = S; window.ready = 1;
+</script>

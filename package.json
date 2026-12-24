@@ -1,0 +1,26 @@
+{
+  "name": "snake-battles",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sculpt": "node tools/sculpt.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test --test-force-exit test/"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "@fontsource/rakkas": "^5.3.1",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0",
+    "vite": "^8.4.6"
+  }
+}

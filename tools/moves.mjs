@@ -1,0 +1,8 @@
+// Contact sheet of one fighter's moves: node tools/moves.mjs <fighter 0-5> out.png
+import { chromium } from 'playwright-core'; import { execSync } from 'node:child_process';
+const f = +process.argv[2], out = process.argv[3]; const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.on('pageerror', (e) => console.log('pageerror', e.message)); p.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && console.log(m.text().slice(0, 500)));
+const T = [['b1', 5], ['t1', 9], ['pow', 13], ['c1', 9], ['c2', 14], ['c3', 17], ['ult', 26], ['ult', 34]]; const fs = [];
+await p.goto(`http://localhost:5199/lab.html?a=${f}&b=${(f + 1) % 6}`); await p.waitForFunction('window.ready');
+for (const [i, [mk, n]] of T.entries()) { await p.evaluate(([mk, n]) => { const S = window.S, [a, b] = S.players; S.phase = 'fight'; S.ents = []; for (const q of [a, b]) Object.assign(q, { s: 'idle', mk: '', y: 0, vy: 0, vx: 0, inv: 0, chill: 0, venom: 0, burn: 0, hp: 900, cd: 0, veil: 0, hold: -1, cn: 0, me: 100 }); a.x = -1.6; b.x = 1.6; window.drive(24); a.me = 100; a.x = -1.6; b.x = mk === 'pow' || mk === 'c3' ? 3 : 1.6; a.hist = { c1: 'BB', c2: 'BT', c3: 'TT' }[mk] || ''; a.ht = 20; window.drive(n, [{ b1: 1, t1: 2, pow: 4, c1: 2, c2: 1, c3: 4, ult: 16 }[mk]]); }, [mk, n]); const q = `/tmp/sb/m${f}_${i}.png`; await p.screenshot({ path: q }); fs.push(q); }
+await b.close(); execSync(`ffmpeg -loglevel error -y ${fs.map((x) => `-i ${x}`).join(' ')} -filter_complex "xstack=inputs=8:layout=0_0|w0_0|0_h0|w0_h0|0_h0+h1|w0_h0+h1|0_h0+h1+h2|w0_h0+h1+h2" ${out}`);
