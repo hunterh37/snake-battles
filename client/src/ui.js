@@ -33,7 +33,7 @@ export function select({ mode, f, skill, marks, name, onPick, onSkill, onMove, o
 
 export function lobby(m, a, name) {
   const seats = Array.from({ length: m.cap }, (_, i) => (m.players[i] ? `<div class="seat">${bust(m.players[i].f)}${esc(m.players[i].name)}${i === m.you ? ' (you)' : ''}</div>` : `<div class="seat empty">${bust(i % 6)}Open</div>`)).join('');
-  show(`<section class="scr mid"><div class="panel"><h2>${m.priv ? 'Your room' : 'Finding rivals'}</h2>${m.priv ? `<div class="code">${m.code}</div><button class="btn sm" data-a="share">Share the invite link</button>` : `<p id="wait"></p>`}<div class="seats">${seats}</div>
+  show(`<section class="scr mid"><div class="panel lob"><h2>${m.priv ? 'Your room' : 'Finding rivals'}</h2>${m.priv ? `<div class="code">${m.code}</div><button class="btn sm" data-a="share">Share the invite link</button>` : `<p id="wait"></p>`}<div class="seats">${seats}</div>
   <label>Your name<input id="nm" maxlength="12" autocomplete="off" value="${esc(name)}"></label>
   <div class="acts"><button class="btn" data-a="leave">Leave</button>${m.priv ? (m.host ? `<button class="btn red" data-a="start">${m.players.length > 1 ? 'Start the fight' : 'Start with bots'}</button>` : '<button class="btn" disabled>Waiting for the host</button>') : ''}</div></div></section>`, a);
   $('#nm', ui).addEventListener('change', (e) => a.name(e.target.value));

@@ -15,8 +15,9 @@ export class Net {
       ws.onclose = () => { clearTimeout(to); no(new Error('closed')); if (this.ws === ws) { this.ws = null; clearInterval(this.pi); this.lost(); } };
       ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.t === 'pong') { const r = performance.now() - m.c; this.ping = this.ping ? this.ping * 0.7 + r * 0.3 : r; this.emit('pong', m); return; } if (m.t === 'go') { this.token = m.token; this.live = true; } if (m.t === 'end') this.live = false; this.emit(m.t, m); };
     });
-    const run = async () => { for (;;) { try { await once(); return; } catch (e) { if (this.quit || Date.now() - t0 > 95000) throw e; this.emit('waking', Math.round((Date.now() - t0) / 1000)); await new Promise((r) => setTimeout(r, 1500)); } } };
-    this.quit = false; return (this.pending = run().finally(() => { this.pending = null; }));
+    const run = async () => { for (;;) { try { await once(); return; } catch (e) { if (this.quit || Date.now() - t0 > 95000) throw e; await new Promise((r) => setTimeout(r, 1500)); } } };
+    const tk = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); if (s >= 2 && !this.quit) this.emit('waking', s); }, 1000);
+    this.quit = false; return (this.pending = run().finally(() => { clearInterval(tk); this.pending = null; }));
   }
   async lost() { if (!this.live || this.quit) { this.emit('lost'); return; } this.emit('dropped'); try { await this.connect(); this.send({ t: 'resume', token: this.token }); } catch { this.live = false; this.emit('lost'); } }
   send(o) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(o)); }
