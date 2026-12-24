@@ -28,7 +28,7 @@ A 3D snake fighting game that runs in the browser, built for phones first.
 
 ```sh
 npm install
-npm start          # match server on :8787
+npm start          # match server on :8917
 npm run dev        # client on :5173
 npm test           # simulation and server tests
 npm run e2e        # two emulated phones against the live site

@@ -104,6 +104,6 @@ export function createServer({ duelWait = 15000, royaleWait = 12000, log = () =>
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = process.env.PORT || 8787; const { srv, wss } = createServer({ log: console.log }); srv.listen(port, '0.0.0.0', () => console.log('snake-battles server on', port));
+  const port = process.env.PORT || 8917; const { srv, wss } = createServer({ log: console.log }); srv.listen(port, '0.0.0.0', () => console.log('snake-battles server on', port));
   process.on('SIGTERM', () => { for (const w of wss.clients) w.close(1012); srv.close(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });
 }
