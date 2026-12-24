@@ -57,7 +57,7 @@ export function createServer({ duelWait = 15000, royaleWait = 12000, log = () =>
       const items = S.mode === 'royale' && (S.tick % 30 < 2 || R.ev.some((e) => e.k === 'item' || e.k === 'elim')); const body = `"st":${JSON.stringify(pack(S, items))},"ev":${JSON.stringify(R.ev)},"in":${JSON.stringify(ins.map((i) => [+(i.x || 0).toFixed(2), +(i.z || 0).toFixed(2), i.b]))}}`; R.ev = [];
       for (const c of R.c) if (c.ws && c.ws.bufferedAmount < 60000) send(c, `{"t":"s","a":${c.ack},${body}`);
     }
-    if (S.phase === 'over' && ++R.over > TICK * 3) { clearInterval(R.iv); R.S = null; R.c = R.c.filter((c) => c.ws); R.c.forEach((c) => send(c, { t: 'end' })); if (!R.c.length) rooms.delete(R.code); else R.tm = setTimeout(() => close(R), 90000); }
+    if (S.phase === 'over' && ++R.over > TICK * 2.5) { clearInterval(R.iv); R.S = null; R.c = R.c.filter((c) => c.ws); R.c.forEach((c) => send(c, { t: 'end' })); if (!R.c.length) rooms.delete(R.code); else { for (const c of R.again) if (!R.c.includes(c)) R.again.delete(c); R.tm = setTimeout(() => close(R), 90000); again(R); } }
   }
   function close(R) { clearInterval(R.iv); clearTimeout(R.tm); R.c.forEach((c) => { send(c, { t: 'closed' }); c.room = null; }); rooms.delete(R.code); }
   function leave(c) {
@@ -65,14 +65,14 @@ export function createServer({ duelWait = 15000, royaleWait = 12000, log = () =>
     if (R.S) { c.gone = 1; const i = c.i; R.c = R.c.filter((o) => o !== c); R.c.forEach((o) => send(o, { t: 'left', i })); if (!R.c.some((o) => o.ws || o.holdT)) { clearInterval(R.iv); rooms.delete(R.code); } return; }
     R.c = R.c.filter((o) => o !== c); R.again.delete(c); if (!R.c.length) { clearTimeout(R.tm); clearInterval(R.iv); rooms.delete(R.code); } else { if (R.played2) again(R); lobby(R); }
   }
-  function again(R) { if (R.c.length && R.c.every((c) => R.again.has(c))) { clearTimeout(R.tm); R.played2 = 0; start(R); } }
+  function again(R) { if (!R.S && R.c.length && R.c.every((c) => R.again.has(c))) { clearTimeout(R.tm); R.played2 = 0; start(R); } }
 
   const handlers = {
     quick(c, m) { const mode = m.mode === 'royale' ? 'royale' : 'duel'; let R = [...rooms.values()].find((r) => !r.priv && r.mode === mode && !r.S && r.at && r.c.length < CAP[mode]); if (!R) { if (rooms.size >= 60) return send(c, { t: 'err', m: 'Every arena is full right now. Try again in a minute.' }); R = open(mode, false); } join(R, c); },
     create(c, m) { if (rooms.size >= 60) return send(c, { t: 'err', m: 'Every arena is full right now. Try again in a minute.' }); join(open(m.mode === 'royale' ? 'royale' : 'duel', true), c); },
     join(c, m) { const R = rooms.get(String(m.code || '').toUpperCase()); if (!R) return send(c, { t: 'err', m: 'No room with that code. Check it and try again.' }); if (R.S) return send(c, { t: 'err', m: 'That room is mid-fight. Try again when the match ends.' }); if (R.c.length >= CAP[R.mode]) return send(c, { t: 'err', m: 'That room is full.' }); if (R.c.includes(c)) return; join(R, c); },
     start(c) { const R = c.room; if (R && !R.S && R.priv && R.c[0] === c) start(R); },
-    again(c) { const R = c.room; if (!R || R.S) return; R.again.add(c); R.played2 = 1; R.c.forEach((o) => send(o, { t: 'again', n: R.again.size, of: R.c.length })); again(R); },
+    again(c) { const R = c.room; if (!R || (R.S && R.S.phase !== 'over')) return; R.again.add(c); R.played2 = 1; R.c.forEach((o) => send(o, { t: 'again', n: R.again.size, of: R.c.length })); again(R); },
     leave(c) { leave(c); },
     i(c, m) { if (!c.room?.S || c.q.length > 30) return; const n = (v) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0); if (!Number.isInteger(m.s) || m.s <= c.ack) return; c.q.push({ s: m.s, x: n(m.x), z: n(m.z), b: (m.b | 0) & 31 }); },
     resume(c, m) {

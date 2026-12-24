@@ -25,3 +25,8 @@ test('quick match fills empty seats with bots', { concurrency: true }, async () 
 test('bad input is survived', { concurrency: true }, async () => {
   const a = new C(); await a.open(); for (const x of ['{', 'null', '[]', '{"t":"constructor"}', '{"t":"join"}', '{"t":"i","s":"x","b":99}', '{"t":"start"}']) a.ws.send(x); a.send({ t: 'join', code: 'ZZZZ' }); await a.want((m) => m.t === 'err'); a.send({ t: 'ping', c: 5 }); assert.equal((await a.want((m) => m.t === 'pong')).c, 5); a.ws.close();
 });
+test('a rematch asked for before the server closes the match still starts', { concurrency: true, skip: !!url }, async () => {
+  const { a, b, code } = await pair('duel'); const R = S.rooms.get(code); await a.want((m) => m.t === 's' && m.st[0][2] === 'fight', 15000, 'fight');
+  R.S.w0 = 1; R.S.phase = 'over'; R.S.win = 0; a.send({ t: 'again' }); b.send({ t: 'again' }); await a.want((m) => m.t === 'end', 8000, 'end');
+  const n = () => a.log.filter((m) => m.t === 'go').length; await a.want(() => n() === 2, 4000, 'second go'); assert.equal(R.S.phase, 'intro'); a.ws.close(); b.ws.close();
+});
